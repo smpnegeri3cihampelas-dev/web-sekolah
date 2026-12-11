@@ -10,21 +10,20 @@ const STORAGE_KEY = 'smpn3_warta_data_v1';
 const EVENT_NAME = 'wartaDataUpdated';
 
 export function getStoredWarta(): WartaItem[] {
-  if (typeof window === 'undefined') return DEFAULT_WARTA;
+  if (typeof window === 'undefined') return [];
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_WARTA));
-      return DEFAULT_WARTA;
+    if (raw === null) {
+      return [];
     }
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) {
+    if (Array.isArray(parsed)) {
       return parsed;
     }
-    return DEFAULT_WARTA;
+    return [];
   } catch (err) {
     console.error('Error reading warta from localStorage', err);
-    return DEFAULT_WARTA;
+    return [];
   }
 }
 
@@ -42,7 +41,7 @@ export function saveStoredWarta(items: WartaItem[]): WartaItem[] {
 
 /**
  * Sync warta data with MariaDB cloud database.
- * If fetch succeeds, cloud database serves as the authoritative source of truth.
+ * If fetch succeeds, cloud database serves as the authoritative source of truth (even if empty []).
  */
 export async function syncWartaWithCloud(): Promise<WartaItem[]> {
   if (typeof window === 'undefined') return DEFAULT_WARTA;
@@ -50,7 +49,7 @@ export async function syncWartaWithCloud(): Promise<WartaItem[]> {
     const res = await fetch('/api/warta', { cache: 'no-store' });
     if (!res.ok) return getStoredWarta();
     const json = await res.json();
-    if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+    if (json.success && Array.isArray(json.data)) {
       const cloudItems: WartaItem[] = json.data;
       saveStoredWarta(cloudItems);
       return cloudItems;
@@ -144,16 +143,16 @@ export function useWartaData() {
     if (typeof window !== 'undefined') {
       return getStoredWarta();
     }
-    return DEFAULT_WARTA;
+    return [];
   });
 
   useEffect(() => {
     // 1. Initial read from local cache for instant zero-lag render
     setWartaList(getStoredWarta());
 
-    // 2. Immediate cloud synchronization with MariaDB database
+    // 2. Immediate cloud synchronization with MariaDB database (authoritative even when empty [])
     syncWartaWithCloud().then(cloudList => {
-      if (cloudList && cloudList.length > 0) {
+      if (Array.isArray(cloudList)) {
         setWartaList(cloudList);
       }
     });

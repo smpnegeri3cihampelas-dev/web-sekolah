@@ -7,7 +7,6 @@ import {
   SCHOOL_CLASSES, 
   INITIAL_STUDENTS, 
   DEMO_TEACHERS, 
-  DEMO_STUDENT, 
   ClassSessionAttendance, 
   AttendanceStatus, 
   getStoredAttendance, 
@@ -2274,20 +2273,6 @@ export default function ELearningPage() {
     setLoginErrorMessage('');
   };
 
-  // 1-Click Quick Login khusus Uji Coba Akun Siswa (Abdul Hanan - 7-A)
-  const handleQuickLoginStudent = () => {
-    const student = activeStudents.find(s => s.nisn === '0133138158') || activeStudents[0];
-    if (student) {
-      handleLogin({
-        role: 'siswa',
-        name: student.name,
-        nipOrNisn: student.nisn,
-        classId: student.classId || '7-A',
-        gender: student.gender
-      });
-    }
-  };
-
   const handleFormLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -4268,19 +4253,6 @@ export default function ELearningPage() {
                   >
                     <span>Masuk</span>
                   </button>
-
-                  {/* Tombol Uji Coba Akun Siswa Cepat (1 Siswa Saja) */}
-                  {loginRole === 'siswa' && (
-                    <div className="pt-1 w-full">
-                      <button
-                        type="button"
-                        onClick={handleQuickLoginStudent}
-                        className="w-full py-2.5 px-3 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200/80 text-purple-700 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.99]"
-                      >
-                        <span>Akun Uji Coba: <b>Abdul Hanan (7-A)</b></span>
-                      </button>
-                    </div>
-                  )}
 
                 </form>
 

@@ -53,10 +53,12 @@ export default function Navbar() {
       const delta = currentY - prevY;
 
       // Deteksi apakah sudah melewati area Hero masuk ke section berlatar putih
+      const heroEl = document.getElementById('hero');
       const beritaEl = document.getElementById('berita');
-      if (beritaEl) {
-        const rect = beritaEl.getBoundingClientRect();
-        setIsPastHero(rect.top <= 96);
+      if (heroEl) {
+        setIsPastHero(heroEl.getBoundingClientRect().bottom <= 96);
+      } else if (beritaEl) {
+        setIsPastHero(beritaEl.getBoundingClientRect().top <= 96);
       } else {
         setIsPastHero(currentY > window.innerHeight * 0.85);
       }

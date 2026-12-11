@@ -18,8 +18,7 @@ export default function WartaPage() {
 
   // Ambil warta yang berstatus "Published"
   const publishedList = useMemo(() => {
-    const list = wartaList.filter(item => item.status === 'Published');
-    return list.length > 0 ? list : wartaList;
+    return wartaList.filter(item => item.status === 'Published');
   }, [wartaList]);
 
   // Filter berdasarkan kategori dan pencarian

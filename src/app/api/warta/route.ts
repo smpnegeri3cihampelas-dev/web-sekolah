@@ -10,36 +10,61 @@ export async function GET() {
     } catch {}
 
     let rows = await query<any[]>('SELECT * FROM warta ORDER BY id DESC');
-    if (!rows || rows.length === 0) {
-      for (const item of DEFAULT_WARTA) {
+
+    if (rows && rows.length > 0) {
+      // Tandai warta sudah pernah diinisialisasi agar jika nanti dihapus habis tidak ter-seed ulang
+      try {
         await query(
-          `INSERT INTO warta (id, title, category, date, views, src, excerpt, content, status, author)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-           ON DUPLICATE KEY UPDATE
-             title = VALUES(title),
-             category = VALUES(category),
-             date = VALUES(date),
-             views = VALUES(views),
-             src = VALUES(src),
-             excerpt = VALUES(excerpt),
-             content = VALUES(content),
-             status = VALUES(status),
-             author = VALUES(author)`,
-          [
-            item.id,
-            item.title,
-            item.category,
-            item.date,
-            item.views || '1',
-            item.src,
-            item.excerpt || '',
-            item.content || '',
-            item.status || 'Published',
-            item.author || 'Admin Humas'
-          ]
+          `INSERT INTO school_settings (setting_key, setting_value) VALUES ('warta_initialized', '1')
+           ON DUPLICATE KEY UPDATE setting_value = '1'`
         );
+      } catch {}
+    } else {
+      let alreadyInitialized = false;
+      try {
+        const flagRows = await query<any[]>(
+          `SELECT setting_value FROM school_settings WHERE setting_key = 'warta_initialized' LIMIT 1`
+        );
+        alreadyInitialized = flagRows?.[0]?.setting_value === '1';
+      } catch {}
+
+      if (!alreadyInitialized) {
+        for (const item of DEFAULT_WARTA) {
+          await query(
+            `INSERT INTO warta (id, title, category, date, views, src, excerpt, content, status, author)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE
+               title = VALUES(title),
+               category = VALUES(category),
+               date = VALUES(date),
+               views = VALUES(views),
+               src = VALUES(src),
+               excerpt = VALUES(excerpt),
+               content = VALUES(content),
+               status = VALUES(status),
+               author = VALUES(author)`,
+            [
+              item.id,
+              item.title,
+              item.category,
+              item.date,
+              item.views || '1',
+              item.src,
+              item.excerpt || '',
+              item.content || '',
+              item.status || 'Published',
+              item.author || 'Admin Humas'
+            ]
+          );
+        }
+        try {
+          await query(
+            `INSERT INTO school_settings (setting_key, setting_value) VALUES ('warta_initialized', '1')
+             ON DUPLICATE KEY UPDATE setting_value = '1'`
+          );
+        } catch {}
+        rows = await query<any[]>('SELECT * FROM warta ORDER BY id DESC');
       }
-      rows = await query<any[]>('SELECT * FROM warta ORDER BY id DESC');
     }
     const items = rows.map(r => ({
       id: Number(r.id),
