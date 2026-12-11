@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useSettingsData } from '@/lib/settingsData';
 
 const DEFAULT_HERO_SLIDES = [
@@ -16,7 +16,7 @@ const DEFAULT_HERO_SLIDES = [
   '/slideheroes/slide10.jpeg',
 ];
 
-const SLIDE_INTERVAL_MS = 5500;
+const SLIDE_INTERVAL_MS = 5000;
 
 interface HeroProps {
   slides?: string[];
@@ -26,33 +26,24 @@ export default function Hero({ slides }: HeroProps) {
   const { identity } = useSettingsData();
   const activeSlides = slides && slides.length > 0 ? slides : DEFAULT_HERO_SLIDES;
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
 
   const totalSlides = activeSlides.length;
 
-  const goToNext = useCallback(() => {
-    setCurrentIndex((prev) => (prev + 1) % totalSlides);
-  }, [totalSlides]);
-
-  const goToPrev = useCallback(() => {
-    setCurrentIndex((prev) => (prev - 1 + totalSlides) % totalSlides);
-  }, [totalSlides]);
-
   useEffect(() => {
-    if (totalSlides <= 1 || isPaused) return;
-    const timer = setInterval(goToNext, SLIDE_INTERVAL_MS);
+    if (totalSlides <= 1) return;
+    const timer = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % totalSlides);
+    }, SLIDE_INTERVAL_MS);
     return () => clearInterval(timer);
-  }, [totalSlides, isPaused, goToNext]);
+  }, [totalSlides]);
 
   // Catatan: Versi Hero 3D Scroll disimpan aman di '@/components/Hero3DScroll' untuk diaktifkan kembali nanti.
   return (
     <section
       id="hero"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
       className="relative w-full h-[100dvh] min-h-[600px] max-h-[960px] overflow-hidden flex flex-col justify-end bg-slate-950 selection:bg-indigo-500/25 selection:text-indigo-200"
     >
-      {/* 1. Full-screen Slideshow Background dari folder /public/slideheroes */}
+      {/* 1. Full-screen Slideshow Background Otomatis dari folder /public/slideheroes */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {activeSlides.map((src, idx) => {
           const isActive = idx === currentIndex;
@@ -67,7 +58,7 @@ export default function Hero({ slides }: HeroProps) {
                 src={src}
                 alt={`Dokumentasi ${identity.schoolName || 'SMP Negeri 3 Cihampelas'} ${idx + 1}`}
                 loading={idx < 2 ? 'eager' : 'lazy'}
-                className={`w-full h-full object-cover object-center transition-transform duration-[6500ms] ease-out ${
+                className={`w-full h-full object-cover object-center transition-transform duration-[6000ms] ease-out ${
                   isActive ? 'scale-[1.04]' : 'scale-100'
                 }`}
               />
@@ -81,9 +72,8 @@ export default function Hero({ slides }: HeroProps) {
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950/60 via-slate-950/20 to-transparent z-20" />
       </div>
 
-      {/* 2. Hero Editorial Content + Kontrol Slide Minimalis */}
-      <div className="relative z-30 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pb-10 sm:pb-14 lg:pb-16 pt-28 sm:pt-36 flex flex-col md:flex-row md:items-end justify-between gap-6">
-        {/* Headline + Subtext + 2 CTA Buttons */}
+      {/* 2. Hero Editorial Content */}
+      <div className="relative z-30 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pb-12 sm:pb-16 lg:pb-20 pt-32 sm:pt-40 flex flex-col items-start">
         <div className="max-w-md sm:max-w-lg lg:max-w-xl flex flex-col items-start animate-[fadeIn_0.8s_ease-out]">
           <h1 className="font-sans text-2xl sm:text-3xl md:text-4xl lg:text-[2.65rem] xl:text-[2.85rem] tracking-tight leading-[1.15] mb-3.5 sm:mb-4 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
             <span className="font-light text-slate-200 block drop-shadow-md">
@@ -119,45 +109,6 @@ export default function Hero({ slides }: HeroProps) {
             </a>
           </div>
         </div>
-
-        {/* Kontrol Navigasi Slideshow Kanan Bawah */}
-        {totalSlides > 1 && (
-          <div className="flex items-center gap-3 self-start md:self-end bg-black/35 backdrop-blur-xl border border-white/20 rounded-full px-3 py-2 shadow-lg">
-            <button
-              type="button"
-              onClick={goToPrev}
-              aria-label="Slide sebelumnya"
-              className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center text-xs transition-colors cursor-pointer"
-            >
-              ←
-            </button>
-
-            <div className="flex items-center gap-1.5">
-              {activeSlides.map((_, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setCurrentIndex(idx)}
-                  aria-label={`Tampilkan foto ${idx + 1}`}
-                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                    idx === currentIndex
-                      ? 'w-6 bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]'
-                      : 'w-1.5 bg-white/40 hover:bg-white/75'
-                  }`}
-                />
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={goToNext}
-              aria-label="Slide berikutnya"
-              className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center text-xs transition-colors cursor-pointer"
-            >
-              →
-            </button>
-          </div>
-        )}
       </div>
     </section>
   );
